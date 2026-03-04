@@ -256,44 +256,4 @@ def afisarea_angajatilor_pe_baza_departamentului(lista):
             print(f"{angajat['nume']} {angajat['prenume']} - {angajat['departament']}")
 
 
-def main():
-    angajati = incarcare_date()
     
-    while True:
-        
-        afiseaza_meniu()
-        optiune = input("Alegeti o optiune: ")
-
-        if optiune == '11': 
-            break
-        if optiune == '1': 
-            adaugare_angajat(angajati)
-        elif optiune == '2':
-            idx = cautare_angajat_dupa_cnp(angajati, input("CNP: "))
-            if idx is not None: 
-                print(angajati[idx])
-            else: 
-                print("Nu exista.")
-        elif optiune == '3':
-            modificare_angajat_dupa_CNP(angajati)
-        elif optiune == '4':
-            stergere_angajat_dupa_CNP(angajati)
-        elif optiune =='5':
-            afisare_angajati(angajati)
-        elif optiune == '6':
-            calcul_cost_total_salarii_companie(angajati)
-        elif optiune == '7':
-            calcul_cost_total_salarii_departament(angajati)
-        elif optiune == '8':
-            calcul_fluturas_angajat_dupa_CNP(angajati)
-        elif optiune == '9':
-            afisarea_angajatilor_pe_baza_senioritatii(angajati)
-        elif optiune == '10':
-            afisarea_angajatilor_pe_baza_departamentului(angajati)
-        else: 
-            print("Optiune invalida.")
-
-if __name__ == "__main__":
-    main()
-
-        

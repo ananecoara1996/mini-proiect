@@ -1,0 +1,29 @@
+[
+    {
+        "cnp": "2960508394437",
+        "nume": "Necoara",
+        "prenume": "Ana",
+        "varsta": "29",
+        "salariu": 5600.0,
+        "departament": "IT",
+        "senioritate": "junior"
+    },
+    {
+        "cnp": "1961226374456",
+        "nume": "Necoara",
+        "prenume": "Marius",
+        "varsta": "29",
+        "salariu": 4050.0,
+        "departament": "Transport",
+        "senioritate": "junior"
+    },
+    {
+        "cnp": "2950204293544",
+        "nume": "Ionescu",
+        "prenume": "Antonia",
+        "varsta": "34",
+        "salariu": 5040.0,
+        "departament": "IT",
+        "senioritate": "mid"
+    }
+]

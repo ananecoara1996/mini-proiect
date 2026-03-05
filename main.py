@@ -1,23 +1,17 @@
 import operations.my_functions as my_functions
 
 def main():
-    angajati = my_functions.incarcare_date()
+    angajati = my_functions.incarcare_date_angajati()
     
     while True:
         
         my_functions.afiseaza_meniu()
         optiune = input("Alegeti o optiune: ")
 
-        if optiune == '11': 
-            break
         if optiune == '1': 
             my_functions.adaugare_angajat(angajati)
         elif optiune == '2':
-            idx = my_functions.cautare_angajat_dupa_cnp(angajati, input("CNP: "))
-            if idx is not None: 
-                print(angajati[idx])
-            else: 
-                print("Nu exista.")
+            my_functions.cautare_angajat_dupa_cnp(angajati, input("CNP: "))     
         elif optiune == '3':
             my_functions.modificare_angajat_dupa_CNP(angajati)
         elif optiune == '4':
@@ -34,6 +28,8 @@ def main():
             my_functions.afisarea_angajatilor_pe_baza_senioritatii(angajati)
         elif optiune == '10':
             my_functions.afisarea_angajatilor_pe_baza_departamentului(angajati)
+        elif optiune == '11': 
+            break
         else: 
             print("Optiune invalida.")
 

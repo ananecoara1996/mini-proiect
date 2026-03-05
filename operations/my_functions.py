@@ -53,30 +53,29 @@ Criterii notare:
 
 
 import json
+from typing import List, Dict
 
 
-FILE_NAME = "angajati.json"
-
-def salvare_date(lista):
+def salvare_date_angajati(lista, nume_fisier="angajati.json"):
     """Salveaza lista de angajati intr-un fisier JSON."""
-    try:
-        with open(FILE_NAME, "w") as f:
-            json.dump(lista, f, indent=4)
-    except IOError as e:
-        print(f"Eroare la salvarea datelor: {e}")
+    with open(nume_fisier, "w") as f:
+        json.dump(lista, f, indent=4)
+    print("Datele au fost salvate!")
 
-def incarcare_date():
+
+def incarcare_date_angajati(nume_fisier="angajati.json"):
     """Incarca datele din fisier la pornirea programului."""
     try:
-        with open(FILE_NAME, "r") as f:
+        with open(nume_fisier, "r") as f:
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
+        # Daca fisierul nu exista sau e gol, returnam o lista goala
         return []
 
 
 def afiseaza_meniu():
     """
-    Afiseaza meniul principal.
+    Afiseaza meniul principal pentru utilizator.
     """
 
     print("1) Adaugare angajat")
@@ -104,10 +103,11 @@ def adaugare_angajat(lista):
             "departament": input("Departament: "),
             "senioritate": input("Senioritate (junior, mid, senior): ")
         }
-        lista.append(angajat)
-        salvare_date(lista)   #salvam datele 
+        lista.append(angajat)  #adauga noul 'angajat' la finalul listei
+        #scrie modificarile facute in fisierul JSON pentru a se pastra datele dupa inchiderea programului
+        salvare_date_angajati(lista)  
     except ValueError as e:
-        print("Eroare: {e}")
+        print(f"Eroare: {e}")
 
 
 def cautare_angajat_dupa_cnp(lista, cnp_cautat):
@@ -119,7 +119,8 @@ def cautare_angajat_dupa_cnp(lista, cnp_cautat):
         cnp_cautat(str): Reprezinta CNP-ul introdus de catre utilizatot
 
     Returns: 
-        int: Indexul angajatului in lista sau None daca angajatul nu este gasit.
+        int: Indexul angajatului in lista
+        None: Daca angajatul nu este gasit
     """
     for index_angajat, angajat in enumerate(lista):
         if angajat["cnp"] == cnp_cautat:
@@ -144,6 +145,7 @@ def modificare_angajat_dupa_CNP(lista):
             lista[index_angajat]["departament"] = input("Departament nou: ")
             lista[index_angajat]["senioritate"] = input("Grad nou senioritate: ")
             print("Date actualizate!")
+            salvare_date_angajati(lista)
         except ValueError as e:
             print(f"Eroare: {e}")
     else:
@@ -164,6 +166,8 @@ def stergere_angajat_dupa_CNP(lista):
     if index_angajat is not None:
         #Metoda pop() elimina elementul de la indexul gasit
         lista.pop(index_angajat)
+        #Salvam lista actualizata in fisier
+        salvare_date_angajati(lista)
         print("Angajat sters cu succes!")
     else:
         print(f"Eroare: Angajatul cu CNP-UL {cnp} nu a fost gasit.")
@@ -176,8 +180,8 @@ def afisare_angajati(lista):
     Args: 
         lista(list): Reprezinta lista de dictionare care contine toti angajatii curenti.
     """
-
-    if len(lista) == 0:
+    #verificam daca lista este goala
+    if not lista:
         print("Nu exista angajati in baza de date.")
     else:
         for angajat in lista:
@@ -228,7 +232,7 @@ def calcul_fluturas_angajat_dupa_CNP(lista):
             print(f"CASS (25%):      {cass} RON")
             print(f"Impozit (10%):   {impozit} RON (aplicat la {ramas_dupa_contributii})")
             print(f"Salariu NET:     {salariu_net} RON")
-            break
+            return  #iesim din functie dupa ce am gasit si afisat angajatul
     print(f"Angajatul cu CNP-ul {cnp_cautat} nu a fost gasit.")
 
 def afisarea_angajatilor_pe_baza_senioritatii(lista):
@@ -238,9 +242,9 @@ def afisarea_angajatilor_pe_baza_senioritatii(lista):
     Args:
         lista (list): Reprezinta lista de dictionare care contine datele angajatilor.
     """
-    grad_senioritate = input("Introduceti senioritatea (junior/mid/senior): ")
+    grad_senioritate = input("Introduceti senioritatea (junior/mid/senior): ").lower()
     for angajat in lista:
-        if angajat['senioritate'] == grad_senioritate: 
+        if angajat['senioritate'].lower() == grad_senioritate: 
             print(f"{angajat['nume']} {angajat['prenume']} - {angajat['senioritate']}")
 
 def afisarea_angajatilor_pe_baza_departamentului(lista):
@@ -250,9 +254,9 @@ def afisarea_angajatilor_pe_baza_departamentului(lista):
     Args:
         lista (list): Reprezinta lista de dictionare care contine datele angajatilor.
     """
-    dept = input("Introduceti numele departamentului: ")
+    dept = input("Introduceti numele departamentului: ").lower()
     for angajat in lista: 
-        if angajat['departament'] == dept:
+        if angajat['departament'].lower() == dept:
             print(f"{angajat['nume']} {angajat['prenume']} - {angajat['departament']}")
 
 

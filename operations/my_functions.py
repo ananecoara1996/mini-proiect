@@ -112,7 +112,7 @@ def validare_date_angajat(cnp: str, varsta: Any, salariu: Any) -> bool:
         return False
 
 
-    #Verificare Salariu - trebuie sa fie minim pe economie (4050)
+    #Verificare Salariu - trebuie sa fie mai mare decat minimul pe economie (4050)
     try:
         if float(salariu) < 4050:
             print(f"Eroare: Salariul {salariu} RON este sub minimul pe economie (4050)!")

@@ -53,29 +53,81 @@ Criterii notare:
 
 
 import json
-from typing import List, Dict
+from typing import List, Dict, Any
 
 
 def salvare_date_angajati(lista, nume_fisier="angajati.json"):
-    """Salveaza lista de angajati intr-un fisier JSON."""
-    with open(nume_fisier, "w") as f:
-        json.dump(lista, f, indent=4)
-    print("Datele au fost salvate!")
+    """
+    Salveaza lista de angajati intr-un fisier JSON.
+    """
+    try:
+        with open(nume_fisier, "w") as f:
+            json.dump(lista, f, indent=4)
+        print("Datele au fost salvate!")
+    except Exception as e:
+        print(f"Eroare la scrierea fisierului: {e}")
 
 
 def incarcare_date_angajati(nume_fisier="angajati.json"):
-    """Incarca datele din fisier la pornirea programului."""
+    """
+    Incarca datele din fisier la pornirea programului.
+    """
     try:
         with open(nume_fisier, "r") as f:
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         # Daca fisierul nu exista sau e gol, returnam o lista goala
         return []
-
-
-def afiseaza_meniu():
+    except Exception as e: 
+        print(f"Eroare la incarcarea fisierului: {e}")
+        return []
+    
+def validare_date_angajat(cnp: str, varsta: Any, salariu: Any) -> bool:
     """
-    Afiseaza meniul principal pentru utilizator.
+        Verifica daca datele introduse respecta regulile.
+
+        Args:
+            cnp (str): CNP (cod numeric personal)
+            varsta (Any): Varsta angajatorul (poate fi de tip int ssau str)
+            salariu (Any): Salariul (poate fi de tip float sau str)
+        
+        Returns: 
+            bool: True daca datele sunt valide, False in caz contrar.
+    
+    """
+    #Verificare CNP - daca are lungimea 13 si daca contine doar cifre
+    if len(cnp) != 13 or not cnp.isdigit():
+        print("Eroare: CNP-ul trebuie sa aiba exact 13 cifre!")
+        return False
+    
+    
+    #Verificare varsta - trebuie sa fie minim 18 ani
+    try:
+        if int(varsta) < 18:
+            print("Eroare: Angajatul trebuie sa aiba minim 18 ani!")
+            return False
+        
+    except ValueError:
+        print("Eroare: Varsta trebuie sa fie un numar intreg!")
+        return False
+
+
+    #Verificare Salariu - trebuie sa fie minim pe economie (4050)
+    try:
+        if float(salariu) < 4050:
+            print(f"Eroare: Salariul {salariu} RON este sub minimul pe economie (4050)!")
+            return False
+    except Exception as e:
+        print(f"Eroare: Salariul trebuie sa fie un numar valid!")
+        return False
+    
+    return True
+
+
+def afiseaza_meniu() -> None:
+    """
+    Afiseaza meniul principal pentru utilizator. 
+    Prezinta utilizatorul toate optiunile disponibile din aplicatie.
     """
 
     print("1) Adaugare angajat")
@@ -90,174 +142,307 @@ def afiseaza_meniu():
     print("10) Afisarea angajatilor pe baza departamentului")
     print("11) Iesire")
 
-def adaugare_angajat(lista):
-    """Adauga de la tastatura datele unui angajat si il adauga in lista."""
+
+def adaugare_angajat(lista: List[Dict[str, Any]]) -> None:
+    """
+    Colecteaza datele pentru un nou angajat si le salveaza in baza de date.
+    Solicita informatii de la tastatura, actualizeaza lista si salveaza in fisierul JSON.
+    Trateaza erorile, daca salariul introdus nu este un numar valid. 
+
+    Args:
+        lista(List[Dict]): Lista curenta de angajati in care se va face adaugarea.
+    
+    """
     try:
-        print("Adaugare Angajat: ") 
-        angajat = {
-            "cnp": input("CNP: "),
-            "nume": input("Nume: "),
-            "prenume": input("Prenume: "),
-            "varsta": input("Varsta: "),
-            "salariu": float(input("Salariu: ")),  #conversie la float pentru calcule
-            "departament": input("Departament: "),
-            "senioritate": input("Senioritate (junior, mid, senior): ")
-        }
-        lista.append(angajat)  #adauga noul 'angajat' la finalul listei
-        #scrie modificarile facute in fisierul JSON pentru a se pastra datele dupa inchiderea programului
-        salvare_date_angajati(lista)  
-    except ValueError as e:
-        print(f"Eroare: {e}")
+        #colectam datele de la utilizator
+        print("Adaugare Angajat Nou: ")
+        cnp = input("CNP: ").strip()
+        nume = input("Nume: ").strip()
+        prenume = input("Prenume: ").strip()
+        varsta = input("Varsta: ").strip()
+        salariu = float(input("Salariu: "))  #conversie la float pentru calcule
+        departament = input("Departament: ").strip()
+        senioritate = input("Senioritate: ").strip()
+        #validam datele colectate
+        if validare_date_angajat(cnp, varsta, salariu):
+            #verificam daca CNP-ul este unic
+            for angajat in lista:
+                if angajat["cnp"] == cnp:
+                    print(f"Eroare: Exista deja un angajat cu CNP-ul {cnp}")
+                    return 
+            #cream dictionarul folosind variabilele deja citite
+            angajat_nou = {
+                "cnp": cnp,
+                "nume": nume,
+                "prenume": prenume,
+                "varsta": int(varsta),  #convertim in int pentru calcule
+                "salariu": salariu,  
+                "departament": departament,
+                "senioritate": senioritate
+            }
+
+            #adauga noul 'angajat' la finalul listei
+            lista.append(angajat_nou)
+            #scrie datele in fisierul JSON pentru a se pastra dupa inchiderea programului
+            salvare_date_angajati(lista)
+            print(f"Angajatul {nume} {prenume} a fost adaugat cu succes!")  
+        else:
+            print("Angajatul nu a putut fi adaugat!")
+    
+    except ValueError:
+        print(f"Salariul trebuie sa fie un numar valid!")
+    except Exception as e:
+        print(f"A aparut o eroare la adaugare: {e}")
 
 
-def cautare_angajat_dupa_cnp(lista, cnp_cautat):
+def cautare_angajat_dupa_cnp(lista: List[Dict[str, Any]], cnp_cautat: str) -> int:
     """
     Cauta un angajat in lista pe baza CNP-ului.
 
     Args: 
-        lista(list): Reprezinta baza de date
-        cnp_cautat(str): Reprezinta CNP-ul introdus de catre utilizatot
+        lista(List[Dict]): Reprezinta baza de date a angajatilor
+        cnp_cautat(str): String-ul reprezinta CNP-ul introdus de catre utilizatot
 
     Returns: 
         int: Indexul angajatului in lista
         None: Daca angajatul nu este gasit
     """
-    for index_angajat, angajat in enumerate(lista):
-        if angajat["cnp"] == cnp_cautat:
-            print(f"Angajatul gasit este: {angajat['nume']} {angajat['prenume']}")
-            return index_angajat
+    try:
+        #folosim enumerate pentru a obtine atat indexul, cat si datele angajatului
+        for index_angajat, angajat in enumerate(lista):
+            #verificam daca CNP-ul curent corespunde cu cel cautat
+            if angajat["cnp"] == cnp_cautat:
+                print(f"Angajatul gasit este: {angajat['nume']} {angajat['prenume']}")
+                return index_angajat
+    
+    except TypeError as e:
+        print(f"Formatul listei de angajati este invalid: {e}")
+    except Exception as e:
+        print(f"A aparut o eroare la cautare: {e}")
+    #daca bucla se termina fara sa gasim nimic, returnam None
     return None
 
-def modificare_angajat_dupa_CNP(lista):
+def modificare_angajat_dupa_CNP(lista: List[Dict[str, Any]]) -> None :
     """
     Identifica un angajat pe baza CNP-ului si permite actualizarea salariului, departamentului si a gradului de senioritate.
+    Actualizeaza automat fisierul JSON.
 
     Args: 
-        lista(list): Reprezinta lista de dictionare care contine toti angajatii curenti.
+        lista(List[Dict]): Reprezinta lista de dictionare care va fi modificata.
     
     """
-    cnp = input("Introduceti CNP-ul angajatului de modificat: ")
-    index_angajat = cautare_angajat_dupa_cnp(lista, cnp)
+    try:
+        cnp = input("Introduceti CNP-ul angajatului de modificat: ").strip()
+        index_angajat = cautare_angajat_dupa_cnp(lista, cnp)
 
-    if index_angajat is not None:
-        try:
-            lista[index_angajat]["salariu"] = float(input("Salariu nou: ")) 
-            lista[index_angajat]["departament"] = input("Departament nou: ")
-            lista[index_angajat]["senioritate"] = input("Grad nou senioritate: ")
-            print("Date actualizate!")
-            salvare_date_angajati(lista)
-        except ValueError as e:
-            print(f"Eroare: {e}")
-    else:
-        print("Angajatul nu a fost gasit.")
+        if index_angajat is not None:
+            #preluam datele actuale pentru a le pastra pe care care nu se modifica
+            angajat_curent = lista[index_angajat]
+            print(f"Modificam datele pentru angajatul: {angajat_curent['nume']} {angajat_curent['prenume']}")
 
-def stergere_angajat_dupa_CNP(lista):
+            #citim noile valori
+            salariu_nou = float(input(f"Salariul nou este: {angajat_curent['salariu']}"))
+            departament_nou = input(f"Departamentul nou este: {angajat_curent['departament']}")
+            senioritate_noua = input(f"Gradul nou de senioritate este: {angajat_curent['senioritate']}")
+            #validam datele
+            if validare_date_angajat(cnp, angajat_curent['varsta'], salariu_nou):
+                angajat_curent['salariu'] = salariu_nou
+                angajat_curent['departament'] = departament_nou
+                angajat_curent['senioritate'] = senioritate_noua
+            
+                salvare_date_angajati(lista)
+                print("Date actualizate cu succes!")
+            else:
+                print("Nu s-a putut realiza modificare dorita!")
+        else:
+            print(f"Angajatul cu CNP-ul {cnp} nu a fost gasit.")
+    except ValueError:
+        print("Salariul ttrebuie sa fie un numar valid!")
+    except Exception as e:
+        print(f"A apparut o eroare la modificarea datelor: {e}")
+
+def stergere_angajat_dupa_CNP(lista: List[Dict[str, Any]]) -> None:
     """
-    Sterge un angajat din lista pe baza CNP-ului.
+    Sterge un angajat din baza de date pe baza CNP-ului.
 
-    Cauta indexul angajatului apeland functia de cautare, dupa care il sterge daca exista.
+    Cauta indexul angajatului apeland functia de cautare,
+    dupa care il sterge daca exista, utilizand metoda pop() si actualizeaza fisierul JSON.
 
     Args:
-        lista(list): Reprezinta lista de dictionare care contine toti angajatii curenti.
+        lista(List[Dict]): Reprezinta lista de dictionare din care se va sterge angajatul.
     """
-    cnp = input("Introduceti CNP-ul angajatului de sters: ")
-    index_angajat = cautare_angajat_dupa_cnp(lista, cnp)
+    try:
+        cnp = input("Introduceti CNP-ul angajatului de sters: ")
+        index_angajat = cautare_angajat_dupa_cnp(lista, cnp)
 
-    if index_angajat is not None:
-        #Metoda pop() elimina elementul de la indexul gasit
-        lista.pop(index_angajat)
-        #Salvam lista actualizata in fisier
-        salvare_date_angajati(lista)
-        print("Angajat sters cu succes!")
-    else:
-        print(f"Eroare: Angajatul cu CNP-UL {cnp} nu a fost gasit.")
+        if index_angajat is not None:
+            #Metoda pop() elimina elementul de la indexul gasit
+            lista.pop(index_angajat)
+            #Salvam lista actualizata in fisier
+            salvare_date_angajati(lista)
+            print("Angajat sters cu succes!")
+        else:
+            print(f"Eroare: Angajatul cu CNP-UL {cnp} nu a fost gasit.")
 
-def afisare_angajati(lista):
+    except Exception as e:
+        print(f"A aparut o eroare la stergerea datelor:")
+
+def afisare_angajati(lista: List[Dict[str, Any]]) -> None:
     """
     Parcurge lista de angajati si afiseaza datele complete pentru fiecare.
     Daca lista este goala, apare un mesaj pentru utilizator.
 
     Args: 
-        lista(list): Reprezinta lista de dictionare care contine toti angajatii curenti.
+        lista(List[Dict]): Reprezinta lista de dictionare care contine toti angajatii curenti.
     """
-    #verificam daca lista este goala
-    if not lista:
-        print("Nu exista angajati in baza de date.")
-    else:
-        for angajat in lista:
-            print("CNP:", angajat['cnp'], "| Nume: ", angajat['nume'], "| Prenume: ", angajat['prenume'], "| Salariu: ", angajat['salariu'], "| Departament:", angajat['departament'], "| Senioritate: ", angajat['senioritate'])
+    try:
+        #verificam daca lista este goala
+        if not lista:
+            print("Nu exista angajati in baza de date.")
+        else:
+            for angajat in lista:
+                print("CNP:", angajat['cnp'], "| Nume: ", angajat['nume'], "| Prenume: ", angajat['prenume'], "| Salariu: ", angajat['salariu'], "| Departament:", angajat['departament'], "| Senioritate: ", angajat['senioritate'])
+    except Exception as e:
+        print(f"A aparut o eroare la afisarea datelor: {e}")
 
-def calcul_cost_total_salarii_companie(lista):
+def calcul_cost_total_salarii_companie(lista: List[Dict]) -> None:
     """
     Calculeaza si afiseaza suma totala a salariilor brute din companie.
 
     Args: 
-        lista(list): Reprezinta lista de dictionare care contine datele salariale ale angajatilor.
+        lista(List[Dict]): Reprezinta lista de dictionare care contine datele salariale ale angajatilor.
+    
+    Returns:
+        None: Rezultatul este afisat direct in consola.
     
     """
-    calcul_total = 0
-    # Iteram prin fiecare angajat pentru a extrage valoarea salariului
-    for angajat in lista:
-        calcul_total = calcul_total + angajat['salariu']
-    print(f"Costul total al salariilor in companie este: {calcul_total} RON")
+    try:
+        calcul_total = 0
+        # Iteram prin fiecare angajat pentru a extrage valoarea salariului
+        for angajat in lista:
+            #ne asiguram ca salariul este un numar
+            calcul_total = calcul_total + float(angajat['salariu'])
+        print(f"Costul total al salariilor in companie este: {calcul_total} RON")
+    except ValueError as e:
+        print(f"Salariul trebuie sa fie un numar valid: {e}")
+    except Exception as e:
+        print(f"A aparut o eroare: {e}")
 
-def calcul_cost_total_salarii_departament(lista):
+def calcul_cost_total_salarii_departament(lista: List[Dict]) -> None:
     """
     Calculeaza si afiseaza suma totala a salariilor brute pentru un departament specificat.
     Functia solicita utilizatorului numele departamentului si filtreaza angajatii.
+    Include tratarea spațiilor goale accidentale prin metoda .strip(), 
+    iar metoda .lower() este folosita pentru a transforma toate lirele in litere mici.
 
     Args:
-        lista(list): Reprezinta lista de dictionare care contine datele angajatilor si departamentele lor.
+        lista(List[Dict]): Reprezinta lista de dictionare care contine datele angajatilor si departamentele lor.
+    
+    Returns:
+        None: Rezultatul este afisat direct in consola. 
     """
-    departament_cautat =input("Introduceti numele departamentului: ")
-    calcul_total_departament = 0 
-    for angajat in lista:
-        if angajat['departament'] == departament_cautat:
-            calcul_total_departament = calcul_total_departament + angajat['salariu']
-    print(f"Costul total pentru departamentul {departament_cautat} este {calcul_total_departament}")
+    #metoda strip() va elimina spatiile accidentale
+    departament_cautat =input("Introduceti numele departamentului: ").strip().lower()
+    try:
+        calcul_total_departament = 0 
+        for angajat in lista:
+            if angajat['departament'].lower() == departament_cautat.lower():
+                calcul_total_departament = calcul_total_departament + float(angajat['salariu'])
+        print(f"Costul total pentru departamentul {departament_cautat} este {calcul_total_departament}")
+    except ValueError: 
+        print(f"Salariul trebuie sa fie un numar valid!")
+    except Exception as e:
+        print(f"A aparut o eroareL: {e}")
 
-def calcul_fluturas_angajat_dupa_CNP(lista):
-    cnp_cautat = input("Introduceti CNP-ul angajatului: ")
-    for angajat in lista:
-        if angajat["cnp"] == cnp_cautat:
-            salariu_brut = angajat["salariu"]
-            cas = salariu_brut * 0.10
-            cass = salariu_brut *0.25
-            ramas_dupa_contributii = salariu_brut - cas - cass
-            impozit = ramas_dupa_contributii * 0.10
-            salariu_net =ramas_dupa_contributii - impozit
+def calcul_fluturas_angajat_dupa_CNP(lista: List[Dict]) -> None:
+    """
+    Cauta un angajat dupa CNP si afiseaza fluturasul de salariu detaliat.
 
-            print(f"Salariu BRUT:    {salariu_brut} RON")
-            print(f"CAS (10%):       {cas} RON")
-            print(f"CASS (25%):      {cass} RON")
-            print(f"Impozit (10%):   {impozit} RON (aplicat la {ramas_dupa_contributii})")
-            print(f"Salariu NET:     {salariu_net} RON")
-            return  #iesim din functie dupa ce am gasit si afisat angajatul
-    print(f"Angajatul cu CNP-ul {cnp_cautat} nu a fost gasit.")
+    Functia solicita introducerea unui CNP de la tastatura, calculeaza taxele (CAS, CASS, Impozit) si afiseaza salariul net. Include
+    gestionarea erorilor pentru date numerice invalide.
 
-def afisarea_angajatilor_pe_baza_senioritatii(lista):
+    Args:
+        lista (List[Dict]): Reprezinta lista de dictionare care contine datele angajatilor.
+    
+    Returns: 
+        None: Functia doar afiseaza in consola.
+    
+    """
+    cnp_cautat = input("Introduceti CNP-ul angajatului: ").strip()
+    try:
+        for angajat in lista:
+            if angajat["cnp"] == cnp_cautat:
+                salariu_brut = float(angajat['salariu'])
+                #Calcule pentru taxe rotunjite la 2 zecimale
+                cas = round(salariu_brut * 0.10, 2)
+                cass = round(salariu_brut *0.25, 2)
+                ramas_dupa_contributii = salariu_brut - cas - cass
+                impozit = round(ramas_dupa_contributii * 0.10, 2)
+                salariu_net =round(ramas_dupa_contributii - impozit, 2)
+                #Afisare dupa calculare
+                print(f"------- Fluturas Salariu -------")
+                print(f"Salariu BRUT:    {salariu_brut} RON")
+                print(f"CAS (10%):       {cas} RON")
+                print(f"CASS (25%):      {cass} RON")
+                print(f"Impozit (10%):   {impozit} RON (aplicat la {ramas_dupa_contributii})")
+                print(f"Salariu NET:     {salariu_net} RON")
+                return  #iesim din functie dupa ce am gasit si afisat angajatul
+        print(f"Angajatul cu CNP-ul {cnp_cautat} nu a fost gasit.")
+    except ValueError:
+        print(f"Salariul angajatului gasit nu este o cifra valida!")
+    except Exception as e:
+        print(f"A aparut o eroare: {e}")
+
+
+def afisarea_angajatilor_pe_baza_senioritatii(lista: List[Dict]) -> None:
     """
     Filtreaza si afiseaza toti angajatii dupa gradul de senioritate.
+    Functia solicita un grad de senioritate (junior/mid/senior) si afiseaza numele complet al angajatilor dupa categoria respectiva.
+    Include tratarea spațiilor goale accidentale prin metoda .strip(), 
+    iar metoda .lower() este folosita pentru a transforma toate lirele in litere mici.
 
     Args:
-        lista (list): Reprezinta lista de dictionare care contine datele angajatilor.
-    """
-    grad_senioritate = input("Introduceti senioritatea (junior/mid/senior): ").lower()
-    for angajat in lista:
-        if angajat['senioritate'].lower() == grad_senioritate: 
-            print(f"{angajat['nume']} {angajat['prenume']} - {angajat['senioritate']}")
+        lista (List[Dict]): Reprezinta lista de dictionare care contine datele angajatilor.
 
-def afisarea_angajatilor_pe_baza_departamentului(lista):
+    Returns:
+        None: Afiseaza rezultatul direct in consola.
+    """
+    grad_senioritate = input("Introduceti senioritatea (junior/mid/senior): ").lower().strip()
+    try:
+        gasit = False
+        for angajat in lista:
+            if angajat['senioritate'].lower() == grad_senioritate: 
+                print(f"{angajat['nume']} {angajat['prenume']} - {angajat['senioritate']}")
+                gasit = True
+        if not gasit:
+            print(f"Nu au fost gasiti angajati cu acest grad: {grad_senioritate}")
+    except KeyError:
+        print("Eroare: Cheia 'senioritate', 'nume', 'prenume' lipseste din date.")
+
+
+def afisarea_angajatilor_pe_baza_departamentului(lista: List[Dict]) -> None:
     """
     Afiseaza toti angajatii care fac parte dintr-un departament specific.
+    Include tratarea spațiilor goale accidentale prin metoda .strip(), 
+    iar metoda .lower() este folosita pentru a transforma toate lirele in litere mici.
 
     Args:
-        lista (list): Reprezinta lista de dictionare care contine datele angajatilor.
+        lista (List[Dict]): Reprezinta lista de dictionare care contine datele angajatilor.
+    
+    Returns:
+        None: Afiseaza rezultatul in consola.
     """
-    dept = input("Introduceti numele departamentului: ").lower()
-    for angajat in lista: 
-        if angajat['departament'].lower() == dept:
-            print(f"{angajat['nume']} {angajat['prenume']} - {angajat['departament']}")
+    dept = input("Introduceti numele departamentului: ").lower().strip()
+    try:
+        gasit = False
+        for angajat in lista: 
+            if angajat['departament'].lower() == dept:
+                print(f"{angajat['nume']} {angajat['prenume']} - {angajat['departament']}")
+                gasit = True
+        if not gasit:
+            print(f"Departamentul {dept} nu exista!")
+    except KeyError:
+        print("Eroare: Datele despre departament lipsesc! ")
 
 
     

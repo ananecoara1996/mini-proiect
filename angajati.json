@@ -1,21 +1,12 @@
 [
     {
-        "cnp": "2960508394437",
-        "nume": "Necoara",
-        "prenume": "Ana",
-        "varsta": "29",
-        "salariu": 5600.0,
-        "departament": "IT",
-        "senioritate": "junior"
-    },
-    {
         "cnp": "1961226374456",
         "nume": "Necoara",
         "prenume": "Marius",
         "varsta": "29",
-        "salariu": 4050.0,
-        "departament": "Transport",
-        "senioritate": "junior"
+        "salariu": 6000.0,
+        "departament": "HR",
+        "senioritate": "mid"
     },
     {
         "cnp": "2950204293544",
@@ -25,5 +16,50 @@
         "salariu": 5040.0,
         "departament": "IT",
         "senioritate": "mid"
+    },
+    {
+        "cnp": "2960508394427",
+        "nume": "Necoara",
+        "prenume": "Ana",
+        "varsta": "29",
+        "salariu": 4050.0,
+        "departament": "IT",
+        "senioritate": "junior"
+    },
+    {
+        "cnp": "2960508394437",
+        "nume": "Necoara",
+        "prenume": "Ana",
+        "varsta": "29",
+        "salariu": 6780.0,
+        "departament": "It",
+        "senioritate": "mid"
+    },
+    {
+        "cnp": "2960508394437",
+        "nume": "Necoara",
+        "prenume": "Ana",
+        "varsta": "29",
+        "salariu": 4050.0,
+        "departament": "IT",
+        "senioritate": "junior"
+    },
+    {
+        "cnp": "29709",
+        "nume": "Necoara",
+        "prenume": "Ana",
+        "varsta": "30",
+        "salariu": 4000.0,
+        "departament": "it",
+        "senioritate": "junior"
+    },
+    {
+        "cnp": "2950405234456",
+        "nume": "Popescu",
+        "prenume": "Maria",
+        "varsta": 35,
+        "salariu": 6780.0,
+        "departament": "IT",
+        "senioritate": "Mid"
     }
 ]
